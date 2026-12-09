@@ -1,0 +1,6 @@
+name: ideal
+n_bits: 1000
+seed: 42
+sample_frac: 0.2
+qber_threshold: 0.11
+eve_fraction: 1

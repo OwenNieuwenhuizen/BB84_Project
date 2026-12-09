@@ -26,8 +26,10 @@ def measure(qc, basis):
     return qc
 
 def run_circuit(qc, sim):
-    bitstring = sim.run(qc, shots=1, memory=True).result().get_memory()[0]
-    return np.array([int(b) for b in bitstring[::-1]])
+    parts = sim.run(qc, shots=1, memory=True).result().get_memory()[0].split()
+    bob_bits = np.array([int(b) for b in parts[-1][::-1]])
+    eve_bits = np.array([int(b) for b in parts[0][::-1]]) if len(parts) > 1 else None
+    return bob_bits, eve_bits
 
 # Important Note: While this does take in a_bits, it is just for the purpose of getting the
 # sifted Alice bits after the non matching basis bits have been removed for comparison.
@@ -47,5 +49,5 @@ def estimate_qber(a_key, b_key, frac, rng):
     a_key = a_key[mask]
     b_key = b_key[mask]
     matches = np.sum(a_comp != b_comp)
-    qber = matches/length
+    qber = matches/k
     return qber, a_key, b_key
