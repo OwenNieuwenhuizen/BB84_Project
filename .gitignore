@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+
+# Python build/cache files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testing
+.pytest_cache/
+
+# Secrets
+.env
+
+# OS / editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
