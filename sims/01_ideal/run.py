@@ -21,7 +21,7 @@ def main():
 
     qc = encode(a_bits, a_bases)
     qc = measure(qc, b_bases)
-    b_bits = run_circuit(qc, sim)
+    b_bits, _ = run_circuit(qc, sim)
 
     a_key, b_key = sift(a_bits, b_bits, a_bases, b_bases)
     qber, a_key, b_key = estimate_qber(a_key, b_key, cfg["sample_frac"], rng)
