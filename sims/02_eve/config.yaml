@@ -1,4 +1,5 @@
-name: ideal
+name: eve
+sim_method: stabilizer
 n_bits: 1000
 seed: 42
 sample_frac: 0.2
