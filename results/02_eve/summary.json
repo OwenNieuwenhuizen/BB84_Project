@@ -1,7 +1,9 @@
 {
   "n_bits": 1000,
-  "sifted": 401,
-  "qber": 0.24,
+  "sifted": 501,
+  "qber": 0.3,
+  "qber_z": 0.32727272727272727,
+  "qber_x": 0.26666666666666666,
   "eve_detected": true,
   "keys_match": false
 }

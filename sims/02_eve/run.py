@@ -14,7 +14,7 @@ RESULTS = HERE.parents[1] / "results" / HERE.name
 def main():
     cfg = yaml.safe_load((HERE / "config.yaml").read_text())
     rng = np.random.default_rng(cfg["seed"])
-    sim = AerSimulator(method="stabilizer")
+    sim = AerSimulator(method=cfg["sim_method"])
     n = cfg["n_bits"]
 
     a_bits, a_bases = random_arr(n, rng), random_arr(n, rng)
@@ -26,16 +26,18 @@ def main():
     qc = encode(a_bits, a_bases)
     qc = eavesdropping(qc, e_basis, e_inter)
     qc = measure(qc, b_bases)
-    b_bits, _ = run_circuit(qc, sim)
+    b_bits, _ = run_circuit(qc, sim, rng)
 
-    a_key, b_key = sift(a_bits, b_bits, a_bases, b_bases)
-    qber, a_key, b_key = estimate_qber(a_key, b_key, cfg["sample_frac"], rng)
+    a_sift, b_sift, bases = sift(a_bits, b_bits, a_bases, b_bases)
+    qber, qber_z, qber_x, a_key, b_key = estimate_qber(a_sift, b_sift, bases, cfg["sample_frac"], rng)
     detected = qber >= cfg["qber_threshold"]
 
     summary = {
         "n_bits": n,
-        "sifted": len(a_key),
+        "sifted": len(b_sift),
         "qber": float(qber),
+        "qber_z": float(qber_z),
+        "qber_x": float(qber_x),
         "eve_detected": bool(detected),
         "keys_match": bool(np.array_equal(a_key, b_key)),
     }
