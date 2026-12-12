@@ -29,7 +29,7 @@ def main():
     b_bits, _ = run_circuit(qc, sim, rng)
 
     a_sift, b_sift, bases = sift(a_bits, b_bits, a_bases, b_bases)
-    qber, qber_z, qber_x, a_key, b_key = estimate_qber(a_sift, b_sift, bases, cfg["sample_frac"], rng)
+    qber, qber_z, qber_x, a_key, b_key, _ = estimate_qber(a_sift, b_sift, bases, cfg["sample_frac"], rng)
     detected = qber >= cfg["qber_threshold"]
 
     summary = {

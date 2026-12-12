@@ -65,4 +65,4 @@ def estimate_qber(a_key, b_key, bases, frac, rng=None):
     mask[indices] = False
     a_key = a_key[mask]
     b_key = b_key[mask]
-    return qber, qber_z, qber_x, a_key, b_key
+    return qber, qber_z, qber_x, a_key, b_key, mask

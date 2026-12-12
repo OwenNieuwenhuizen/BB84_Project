@@ -1,0 +1,11 @@
+name: drift
+sim_method: matrix_product_state
+n_bits: 1000
+seed: 42
+sample_frac: 0.1
+qber_threshold: 0.11
+eve_fraction: 0.12
+offset_deg: 8
+jitter_deg: 3
+walk_deg: 0.1
+cascade_runs: 4
