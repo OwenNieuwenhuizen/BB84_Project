@@ -6,22 +6,26 @@ from bb84.protocol import (random_arr, encode, measure,
 from bb84.eavesdrop import eavesdropping
 from bb84.channel import(drift_angles, apply_rotation)
 from bb84.error_correction import(cascade_error_correction, final_key_length, privacy_amplification)
+from bb84.compensation import(compensation_angles)
+from bb84.message import(text_to_bits, bits_to_text, encript_decript)
 
 SIM_STAB = AerSimulator(method="stabilizer")
 SIM_MPS = AerSimulator(method="matrix_product_state")
 RNG = np.random.default_rng(2)
 
-def run_protocol(n, sim, eve_fraction=0.0, offset_deg=0.0):
-    """Full pipeline up to sifting; returns sifted keys."""
+def run_protocol(n, sim, eve_fraction=0.0, offset_deg=0.0, walk_deg=0.0, compensation=False, block_size=0, n_ref=0):
     a_bits, a_bases, b_bases = (random_arr(n, RNG) for _ in range(3))
     qc = encode(a_bits, a_bases)
     if eve_fraction > 0:
         intercept = RNG.random(n) < eve_fraction
         qc = eavesdropping(qc, random_arr(n, RNG), intercept)
-    if offset_deg > 0:
-        alphas = drift_angles(n, RNG, offset_deg=offset_deg)
-        betas = drift_angles(n, RNG, offset_deg=offset_deg)
+    if offset_deg > 0 or walk_deg > 0:
+        alphas = drift_angles(n, RNG, offset_deg=offset_deg, walk_deg=walk_deg)
+        betas = drift_angles(n, RNG, offset_deg=offset_deg, walk_deg=walk_deg)
         qc = apply_rotation(qc, alphas, betas)
+    if compensation:
+        a_hat, b_hat = compensation_angles(alphas, betas, block_size, n_ref, sim, RNG)
+        qc = apply_rotation(qc, a_hat, b_hat, inverse=True)
     qc = measure(qc, b_bases)
     b_bits, eve_bits = run_circuit(qc, sim, RNG)
     a_bits, b_bits, bases = sift(a_bits, b_bits, a_bases, b_bases)
@@ -90,3 +94,24 @@ def test_error_correction_gives_matched():
         eve_error = np.sum(eve_bits != b_key) / len(eve_bits)
     assert eve_error > 0.45
     assert np.sum(a_key == b_key) == len(a_key)
+
+
+def test_compensation_with_message():
+    a_key, b_key, bases, _ = run_protocol(50000, sim=SIM_MPS, eve_fraction=0.2, offset_deg=8, walk_deg=0.1, compensation=True, block_size=200, n_ref=150)
+    qber, _, _,  _, _, mask = estimate_qber(a_key, b_key, bases, 1)
+    qber_threshold = 0.11
+    assert qber <= qber_threshold
+    b_corr, leaked = cascade_error_correction(a_key, b_key, 4, RNG, int(0.73//qber_threshold))
+    m = final_key_length(len(b_corr), qber, leaked)
+    assert m > 0
+    if m > 0:
+        a_key, b_key, Toep = privacy_amplification(a_key, b_corr, m, RNG)
+        assert np.sum(a_key == b_key) == len(a_key)
+        msg = "The quick brown fox jumps over the lazy dog. This is a test message for one time pad using the BB84 protocol for QKD."
+        a_msg_bits = text_to_bits(msg)
+        b_msg = ""
+        if len(a_msg_bits) <= len(a_key):
+            cipher = encript_decript(a_msg_bits, a_key)
+            if len(cipher) <= len(b_key): 
+                b_msg = bits_to_text(encript_decript(cipher, b_key))
+        assert msg == b_msg

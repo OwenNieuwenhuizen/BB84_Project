@@ -3,8 +3,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 from qiskit_aer import AerSimulator
-from bb84.protocol import (random_arr, encode, measure, run_circuit,
-                           sift, estimate_qber)
+from bb84.protocol import (random_arr, encode, measure, run_circuit, sift, estimate_qber)
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[1] / "results" / HERE.name

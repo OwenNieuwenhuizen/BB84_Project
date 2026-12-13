@@ -1,0 +1,15 @@
+name: drift
+sim_method: matrix_product_state
+n_bits: 50000
+seed: 42
+sample_frac: 0.1
+qber_threshold: 0.11
+eve_fraction: 0.2
+offset_deg: 8
+jitter_deg: 3
+walk_deg: 0.1
+compensate: 1
+n_ref: 150
+block_size: 200
+cascade_runs: 4
+message: The quick brown fox jumps over the lazy dog. This is a test message for one time pad using the BB84 protocol for QKD.
