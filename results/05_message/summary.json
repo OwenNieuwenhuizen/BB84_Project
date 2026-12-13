@@ -1,0 +1,14 @@
+{
+  "n_bits": 50000,
+  "sifted": 24973,
+  "qber": 0.24148978774529437,
+  "qber_z": 0.22168284789644013,
+  "qber_x": 0.26090404440919907,
+  "eve_detected": true,
+  "eve_error": 1,
+  "keys_match": false,
+  "received_message": "",
+  "messages_match": false,
+  "eve_message": "",
+  "abandon": true
+}
