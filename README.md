@@ -65,11 +65,14 @@ distribution protocols.
 We will prove this by contradiction. What Eve would need to be able to do is use a single unitary operator 
 on a data holding qubit and a blank slate qubit to transform the blank slate qubit to match the state of 
 the data holding qubit.
-$$U|\phi\rangle|0\rangle = |\phi\rangle|\phi\rangle$$
-$$U(a|0\rangle+b|1\rangle)|0\rangle = (a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle)$$
-$$(a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) = a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle$$
-$$U(a|0\rangle+b|1\rangle)|0\rangle = Ua|0\rangle|0\rangle+Ub|1\rangle|0\rangle = a|0\rangle|0\rangle + b|1\rangle|1\rangle$$
-$$a|0\rangle|0\rangle + b|1\rangle|1\rangle \neg a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle$$
+
+```math
+U|\phi\rangle|0\rangle = |\phi\rangle|\phi\rangle \\
+U(a|0\rangle+b|1\rangle)|0\rangle = (a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) \\
+(a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) = a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle \\
+U(a|0\rangle+b|1\rangle)|0\rangle = Ua|0\rangle|0\rangle+Ub|1\rangle|0\rangle = a|0\rangle|0\rangle + b|1\rangle|1\rangle \\
+a|0\rangle|0\rangle + b|1\rangle|1\rangle \neg a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle
+```
 
 As such, no $U$ can exist such that it acts as a perfect quantum state copier.
 
@@ -81,12 +84,18 @@ as the arbiter of whether a bit is correct or not as the original source.
 
 If Bob's basis matches Alice's basis for a bit, then the chance that their bits match follows Born's rule and the linear algebra laws for 
 orthogonal basis.
-$$P(|0\rangle\:|\:|0\rangle) = |\langle0|0\rangle|^2 = 1; P(|1\rangle\:|\:|0\rangle) = |\langle1|0\rangle|^2 = 0$$
-$$P(|+\rangle\:|\:|+\rangle) = |\langle+|+\rangle|^2 = 1; P(|-\rangle\:|\:|+\rangle) = |\langle-|+\rangle|^2 = 0$$
+
+```math
+P(|0\rangle\:|\:|0\rangle) = |\langle0|0\rangle|^2 = 1; P(|1\rangle\:|\:|0\rangle) = |\langle1|0\rangle|^2 = 0 \\
+P(|+\rangle\:|\:|+\rangle) = |\langle+|+\rangle|^2 = 1; P(|-\rangle\:|\:|+\rangle) = |\langle-|+\rangle|^2 = 0
+```
 
 This however is not the case if the wrong basis is chosen for measurement.
-$$|+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}; |-\rangle = (|0\rangle - |1\rangle)/\sqrt{2}$$
-$$P(|0\rangle\:|\:|+\rangle) = |\langle0|0\rangle|^2 = |(\langle0|0\rangle + \langle0|1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2$$
+
+```math
+|+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}; |-\rangle = (|0\rangle - |1\rangle)/\sqrt{2} \\
+P(|0\rangle\:|\:|+\rangle) = |\langle0|0\rangle|^2 = |(\langle0|0\rangle + \langle0|1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
+```
 
 This same logic applies in all other similar cases. This means that if the bases do not match, there is a 50% chance of error, ie a coin flip.
 
