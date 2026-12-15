@@ -56,7 +56,10 @@ original H gate operation. Measuring a qubit causes it to collapse to a state.
 Bob and Alice compare their selected bases and throw out all bits where their respective bases did not 
 match. They compare bases as this does not give up secret information to Eve as there is still a 50% chance
 of the bit being a 0 or 1. If the bases match, then in an ideal world, the bits also must match 
-(we will cover this in depth in the QBER section). The remaining bits make up the shared key.
+(we will cover this in depth in the QBER section). 
+
+With the remaining bits, a fraction are revealed and compared between Alice and Bob to obtain the quantum bit error rate. 
+The remaining bits make up the shared key.
 
 ### No cloning theorem
 As previously stated, BB84 solves the problem of undetectable eavesdropping by using QKD. This solution is a 
@@ -120,9 +123,9 @@ This can be seen through the first and second simulations. Simulation 1, located
 the QBER is 0 for an ideal system. Simulation 2, in */sims/02_eve* shows that with all qubits intercepted by Eve, the QBER is approximately 
 0.25. 
 
-This means that we can set a QBER threshold, such that if QBER is higher that the threshold, the transmission is terminated and the 
-process starts over. Eve does not need to intercept all of the bits as a partial key could provide enough information to recove the message 
-post decryption, so I have set my threshold to 0.11. 
+This means that we can set a QBER threshold, such that if QBER is higher that the threshold, Eve is determined to be listening, and 
+the transmission is terminated, restarting the process. Eve does not need to intercept all of the bits as a partial key could provide enough 
+information to recove the message post decryption, so I have set my threshold to 0.11. 
 
 <p align="center"><img src="results/02_eve/qber_vs_eve.png" alt="Eve Intercepts VS QBER" width="60%"></p>
 
@@ -142,7 +145,41 @@ the key and thus all transmitted messages using the shared key. Key reusage in t
 Eve to intecept few enough bits to stay under the QBER detection threshold, and obtain enough information over time to obtain the key.
 
 ## Polarization Noise with BB84
-<--Writing this section for the report and will past it here-->
+Up to this point we have covered the ideal case of BB84, however several extraneous factors increase QBER when implemented with real hardware. 
+It is our job to ensure that these added sources of noise do not work to hide Eve. For our polarization based encoding protocol, the primary 
+source of noise is polarization drift. 
+
+The fiber used to transmit the photons is not perfectly round or stress free, so light polarized along slightly different axes travels at 
+different speeds. It is this speed difference that rotates the polarization of the photon. Three different sources of polarization drift are 
+explored and simulated with */src/bb84/channel.py*.
+
+**Offset**
+>The offset degree represents the fixed misalignment of the system. This misalignment can be caused by factors such as slight orientation differenc 
+between Alice and Bob's polarizers, fixed stress on fiber due to installation, and any offset caused by other stationary components in the 
+system. This offset is modeled as a fixed polarization shift on each of the qubits over the fiber before reaching Bob's polarizer.
+
+**Jitter**
+>Jitter is fast and random polarization drift on each bit due to small variations in Alice's polarizer output, physical vibrations in the 
+environment, and photon wavelength dependence. This is modelled as a random phase drift applied to each qubit samples from a normal distribution 
+with mean of 0 and configurable standard deviation. 
+
+**Walk**
+>Walk is a slow, random polarization drift due to thermal changes or slow changing physical changes, like sag, in the fiber cable. This is 
+modelled as a random walk with a normal distribution similar to that of jitter, but with a much smaller standard deviation.
+
+All three polarization drift contributions get added up for each qubit and are applied using a simulated rotation gate. Two separate sets of 
+drift angles are created off of the same offset and distributions. One set is applied to the y axis, representing linear polarization drift. 
+The other is applied to the z axis, which delays vertical with respect to horizontal polarizations. X axis rotations can be built from a 
+combination of y and z axis rotations, so x rotations are not included to eliminate unnecessary redundancy.
+
+The effects of this polarization drift can be seen in */sims/03_drift*. Under typical conditions, set in the sims *config.yaml*, the 
+resulting QBER without interceptions from Eve is 0.042 when sending 1000 qubits, as compared to the qber of 0 in the ideal case.
+When sending 50,000 qubits, the QBER clibs to 0.223, which is above the detection threshold, resulting in a false detection of Eve. 
+This increase in quber based on number of qubits sent is largely due to walk drift. These results justify the need for polarization 
+compensation prior to Bob state measurement to drop QBER below threshold as well as bit error correction post measurement to ensure the 
+keys are perfectly match.
+
+## Compensation, Error Correction, and Privacy Amplification
 
 ## Conclusion
 <--Writing this section for the report and will past it here-->
