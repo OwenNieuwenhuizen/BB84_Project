@@ -39,12 +39,15 @@ In */src/bb84/protocol.py*, you can see this process simulated in the *encode* f
 perform quantum actions. The H gate is used to transform the polarization of a qubit by 45°s. The X gate is 
 used to transform the polarization by 90°s. The qc.barrier() command does not perform any transformations, 
 but instead serves as a line blocking optimizations across it.
+<div align="center">
+
 | Bit | Basis   | State | Polarization angle |
 |:---:|:-------:|:-----:|:------------------:|
 | 0   | Z (+)   | \|0⟩  | 0° (horizontal)    |
 | 1   | Z (+)   | \|1⟩  | 90° (vertical)     |
 | 0   | X (×)   | \|+⟩  | +45° (diagonal)    |
 | 1   | X (×)   | \|−⟩  | −45° (anti-diagonal) |
+</div>
 
 Alice sends the resulting qubits to Bob. Bob chooses bases randomly and measures the qubit with that basis. 
 This can be seen in *protocol.py*’s *measure* function. Running a qubit through the H gate inverses the 
@@ -68,11 +71,11 @@ the data holding qubit.
 
 ```math
 \begin{gathered}
-U\lvert\!\phi\rangle\lvert\!0\rangle = \lvert\!\phi\rangle\lvert\!\phi\rangle \\
-U(a\lvert\!0\rangle+b\lvert\!1\rangle)\lvert\!0\rangle = (a\lvert\!0\rangle+b\lvert\!1\rangle)(a\lvert\!0\rangle+b\lvert\!1\rangle) \\
-(a\lvert\!0\rangle+b\lvert\!1\rangle)(a\lvert\!0\rangle+b\lvert\!1\rangle) = a^2\lvert\!0\rangle\lvert\!0\rangle + ab\lvert\!0\rangle\lvert\!1\rangle + b^2\lvert\!1\rangle\lvert\!1\rangle \\
-U(a\lvert\!0\rangle+b\lvert\!1\rangle)\lvert\!0\rangle = Ua\lvert\!0\rangle\lvert\!0\rangle+Ub\lvert\!1\rangle\lvert\!0\rangle = a\lvert\!0\rangle\lvert\!0\rangle + b\lvert\!1\rangle\lvert\!1\rangle \\
-a\lvert\!0\rangle\lvert\!0\rangle + b\lvert\!1\rangle\lvert\!1\rangle \neg a^2\lvert\!0\rangle\lvert\!0\rangle + ab\lvert\!0\rangle\lvert\!1\rangle + b^2\lvert\!1\rangle\lvert\!1\rangle
+U\lvert\phi\rangle\lvert0\rangle = \lvert\phi\rangle\lvert\phi\rangle \\
+U(a\lvert0\rangle+b\lvert1\rangle)\lvert0\rangle = (a\lvert0\rangle+b\lvert1\rangle)(a\lvert0\rangle+b\lvert1\rangle) \\
+(a\lvert0\rangle+b\lvert1\rangle)(a\lvert0\rangle+b\lvert1\rangle) = a^2\lvert0\rangle\lvert0\rangle + ab\lvert0\rangle\lvert1\rangle + b^2\lvert1\rangle\lvert1\rangle \\
+U(a\lvert0\rangle+b\lvert1\rangle)\lvert0\rangle = Ua\lvert0\rangle\lvert0\rangle+Ub\lvert1\rangle\lvert0\rangle = a\lvert0\rangle\lvert0\rangle + b\lvert1\rangle\lvert1\rangle \\
+a\lvert0\rangle\lvert0\rangle + b\lvert1\rangle\lvert1\rangle \neg a^2\lvert0\rangle\lvert0\rangle + ab\lvert0\rangle\lvert1\rangle + b^2\lvert1\rangle\lvert1\rangle
 \end{gathered}
 ```
 
@@ -89,8 +92,8 @@ orthogonal basis.
 
 ```math
 \begin{gathered}
-P(\lvert\!\!0\rangle\:\lvert\!\:\lvert\!0\rangle) = |\langle0\lvert\!0\rangle|^2 = 1; P(\lvert\!1\rangle\:\lvert\!\:\lvert\!0\rangle) = |\langle1\lvert\!0\rangle|^2 = 0 \\
-P(\lvert\!+\rangle\:\lvert\!\:\lvert\!+\rangle) = |\langle+\lvert\!+\rangle|^2 = 1; P(\lvert\!-\rangle\:\lvert\!\:\lvert\!+\rangle) = |\langle-\lvert\!+\rangle|^2 = 0
+P(\lvert0\rangle\:\lvert\:\lvert0\rangle) = |\langle0\lvert0\rangle|^2 = 1; P(\lvert1\rangle\:\lvert\:\lvert0\rangle) = |\langle1\lvert0\rangle|^2 = 0 \\
+P(\lvert+\rangle\:\lvert\:\lvert+\rangle) = |\langle+\lvert+\rangle|^2 = 1; P(\lvert-\rangle\:\lvert\:\lvert+\rangle) = |\langle-\lvert+\rangle|^2 = 0
 \end{gathered}
 ```
 
@@ -98,8 +101,8 @@ This however is not the case if the wrong basis is chosen for measurement.
 
 ```math
 \begin{gathered}
-\lvert\!+\rangle = (\lvert\!0\rangle + \lvert\!1\rangle)/\sqrt{2}; \lvert\!-\rangle = (\lvert\!0\rangle - \lvert\!1\rangle)/\sqrt{2} \\
-P(\lvert\!0\rangle\:\lvert\!\:\lvert\!+\rangle) = |\langle0\lvert\!0\rangle|^2 = |(\langle0\lvert\!0\rangle + \langle0\lvert\!1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
+\lvert+\rangle = (\lvert0\rangle + \lvert1\rangle)/\sqrt{2}; \lvert-\rangle = (\lvert0\rangle - \lvert1\rangle)/\sqrt{2} \\
+P(\lvert0\rangle\:\lvert\:\lvert+\rangle) = |\langle0\lvert0\rangle|^2 = |(\langle0\lvert0\rangle + \langle0\lvert1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
 \end{gathered}
 ```
 
