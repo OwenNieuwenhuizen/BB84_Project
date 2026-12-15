@@ -71,11 +71,11 @@ the data holding qubit.
 
 ```math
 \begin{gathered}
-U\lvert\phi\rangle\lvert0\rangle = \lvert\phi\rangle\lvert\phi\rangle \\
-U(a\lvert0\rangle+b\lvert1\rangle)\lvert0\rangle = (a\lvert0\rangle+b\lvert1\rangle)(a\lvert0\rangle+b\lvert1\rangle) \\
-(a\lvert0\rangle+b\lvert1\rangle)(a\lvert0\rangle+b\lvert1\rangle) = a^2\lvert0\rangle\lvert0\rangle + ab\lvert0\rangle\lvert1\rangle + b^2\lvert1\rangle\lvert1\rangle \\
-U(a\lvert0\rangle+b\lvert1\rangle)\lvert0\rangle = Ua\lvert0\rangle\lvert0\rangle+Ub\lvert1\rangle\lvert0\rangle = a\lvert0\rangle\lvert0\rangle + b\lvert1\rangle\lvert1\rangle \\
-a\lvert0\rangle\lvert0\rangle + b\lvert1\rangle\lvert1\rangle \neg a^2\lvert0\rangle\lvert0\rangle + ab\lvert0\rangle\lvert1\rangle + b^2\lvert1\rangle\lvert1\rangle
+U\text{|}\phi\rangle\text{|}0\rangle = \text{|}\phi\rangle\text{|}\phi\rangle \\
+U(a\text{|}0\rangle+b\text{|}1\rangle)\text{|}0\rangle = (a\text{|}0\rangle+b\text{|}1\rangle)(a\text{|}0\rangle+b\text{|}1\rangle) \\
+(a\text{|}0\rangle+b\text{|}1\rangle)(a\text{|}0\rangle+b\text{|}1\rangle) = a^2\text{|}0\rangle\text{|}0\rangle + ab\text{|}0\rangle\text{|}1\rangle + b^2\text{|}1\rangle\text{|}1\rangle \\
+U(a\text{|}0\rangle+b\text{|}1\rangle)\text{|}0\rangle = Ua\text{|}0\rangle\text{|}0\rangle+Ub\text{|}1\rangle\text{|}0\rangle = a\text{|}0\rangle\text{|}0\rangle + b\text{|}1\rangle\text{|}1\rangle \\
+a\text{|}0\rangle\text{|}0\rangle + b\text{|}1\rangle\text{|}1\rangle \neg a^2\text{|}0\rangle\text{|}0\rangle + ab\text{|}0\rangle\text{|}1\rangle + b^2\text{|}1\rangle\text{|}1\rangle
 \end{gathered}
 ```
 
@@ -92,8 +92,8 @@ orthogonal basis.
 
 ```math
 \begin{gathered}
-P(\lvert0\rangle\:\lvert\:\lvert0\rangle) = |\langle0\lvert0\rangle|^2 = 1; P(\lvert1\rangle\:\lvert\:\lvert0\rangle) = |\langle1\lvert0\rangle|^2 = 0 \\
-P(\lvert+\rangle\:\lvert\:\lvert+\rangle) = |\langle+\lvert+\rangle|^2 = 1; P(\lvert-\rangle\:\lvert\:\lvert+\rangle) = |\langle-\lvert+\rangle|^2 = 0
+P(\text{|}0\rangle\:\text{|}\:\text{|}0\rangle) = |\langle0\text{|}0\rangle|^2 = 1; P(\text{|}1\rangle\:\text{|}\:\text{|}0\rangle) = |\langle1\text{|}0\rangle|^2 = 0 \\
+P(\text{|}+\rangle\:\text{|}\:\text{|}+\rangle) = |\langle+\text{|}+\rangle|^2 = 1; P(\text{|}-\rangle\:\text{|}\:\text{|}+\rangle) = |\langle-\text{|}+\rangle|^2 = 0
 \end{gathered}
 ```
 
@@ -101,8 +101,8 @@ This however is not the case if the wrong basis is chosen for measurement.
 
 ```math
 \begin{gathered}
-\lvert+\rangle = (\lvert0\rangle + \lvert1\rangle)/\sqrt{2}; \lvert-\rangle = (\lvert0\rangle - \lvert1\rangle)/\sqrt{2} \\
-P(\lvert0\rangle\:\lvert\:\lvert+\rangle) = |\langle0\lvert0\rangle|^2 = |(\langle0\lvert0\rangle + \langle0\lvert1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
+\text{|}+\rangle = (\text{|}0\rangle + \text{|}1\rangle)/\sqrt{2}; \text{|}-\rangle = (\text{|}0\rangle - \text{|}1\rangle)/\sqrt{2} \\
+P(\text{|}0\rangle\:\text{|}\:\text{|}+\rangle) = |\langle0\text{|}0\rangle|^2 = |(\langle0\text{|}0\rangle + \langle0\text{|}1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
 \end{gathered}
 ```
 
