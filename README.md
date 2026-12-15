@@ -2,12 +2,128 @@
 Author: Owen Nieuwenhuizen
 
 ## Introduction
-This project delves into the BB84 Quantum Key Distribution (QKD) protocol. The goal is to begin with a simulation of ideal BB84 and compare Quantum Bit Error Rate (QBER) with and without eavesdropping. This project will also delve into several critical real world complexities and simulate their effects. Finally, basic implementations of noise compensation and error correction will be explored.
+This project delves into the BB84 Quantum Key Distribution (QKD) protocol. We will begin by going through 
+an ideal version of BB84 and compare Quantum Bit Error Rate (QBER) with and without eavesdropping. 
+Next we will use our quantum key with One-Time Pad (OTP) encryption/decryption to send a secure message. 
+Once we have covered the basics, we will delve into critical real world complexities and simulate their 
+effects. Finally, basic implementations of noise compensation and error correction will be explored.
 
 ## Run Instructions
-Once this repo is on your local machine or in an executable environment, run *setup.ps1* inside of the root directory. This will create your python virtual environment and install all dependencies. Simulation files are kept in */sims*. All source files are in */src/bb84*. You can find all results within the */results* directory. Automated tests are in */tests/test_protocol*. This integrated with my CI/CD framework.
+Once this repo is on your local machine or in an executable environment, run *setup.ps1* inside of the 
+root directory. This will create your python virtual environment and install all dependencies. Simulation 
+files are kept in */sims*. All source files are in */src/bb84*. You can find all results within the 
+*/results* directory. Automated tests are in */tests/test_protocol*. This is integrated with my CI/CD 
+framework. To run the automated tests, use *python -m pytest*.
 
-## BB84 Background
+## BB84 and One-Time Pad
+Classical key distribution techniques are susceptible to copy attacks, where an eavesdropper can intercept 
+the signal sent, and send an exact copy of the signal while maintaining a fully intact version for 
+themselves. For example, receiving and rebroadcasting an intercepted RF signal, or tapping the voltage 
+transferred over a line. If the eavesdropper can obtain the key, and discovers the decryption procedure, 
+the eavesdropper can uncover the secret information without notifying the sending and receiving parties. 
+This is the problem that the BB84 protocol offers a solution for using QKD.
+
+We will consider three actors when discussing these protocols. Alice is our transmitting actor, in charge 
+of initiating BB84 and sending the message. Bob is our receiving actor, who recovers the key and decrypts 
+the message sent by Alice. Eve is the eavesdropper, who’s goal is to obtain the message Alice wants to send 
+to Bob, ideally without being discovered.
+
+### The BB84 Protocol
+The version of the BB84 protocol we will focus on uses polarization to securely send the key. Alice begins 
+by generating a random string of bits along with a random string of bases. Bits naturally are either 0 or 1 
+and are associated with a quantum state. The basis chosen decides which polarization the quantum bit, qubit, 
+will be sent in. Qubits are either sent in the Z or X basis. Bits selected to be in the Z basis are placed 
+in the horizontal, \|0⟩, state with a value of 0 and in the vertical, \|1⟩, state for a value of 1. Bits in 
+the X basis are placed with a polarization of 45°, \|+⟩, with a value of 0 and -45°, \|-⟩, for a value of 1. 
+In */src/bb84/protocol.py*, you can see this process simulated in the *encode* function. Qiskit is used to 
+perform quantum actions. The H gate is used to transform the polarization of a qubit by 45°s. The X gate is 
+used to transform the polarization by 90°s. The qc.barrier() command does not perform any transformations, 
+but instead serves as a line blocking optimizations across it.
+| Bit | Basis   | State | Polarization angle |
+|:---:|:-------:|:-----:|:------------------:|
+| 0   | Z (+)   | \|0⟩  | 0° (horizontal)    |
+| 1   | Z (+)   | \|1⟩  | 90° (vertical)     |
+| 0   | X (×)   | \|+⟩  | +45° (diagonal)    |
+| 1   | X (×)   | \|−⟩  | −45° (anti-diagonal) |
+
+Alice sends the resulting qubits to Bob. Bob chooses bases randomly and measures the qubit with that basis. 
+This can be seen in *protocol.py*’s *measure* function. Running a qubit through the H gate inverses the 
+original H gate operation. Measuring a qubit causes it to collapse to a state.
+
+Bob and Alice compare their selected bases and throw out all bits where their respective bases did not 
+match. They compare bases as this does not give up secret information to Eve as there is still a 50% chance
+of the bit being a 0 or 1. If the bases match, then in an ideal world, the bits also must match 
+(we will cover this in depth in the QBER section). The remaining bits make up the shared key.
+
+### No cloning theorem
+As previously stated, BB84 solves the problem of undetectable eavesdropping by using QKD. This solution is a 
+direct application of the no cloning theorem. Essentially, this theorem states that there is no unitary 
+operator, or mathematical means of creating a copy of any unknown qubit. As a result, there is no way for 
+Eve to perform the same undetectable receive and transmit copy procedure possible with classical key 
+distribution protocols.
+
+We will prove this by contradiction. What Eve would need to be able to do is use a single unitary operator 
+on a data holding qubit and a blank slate qubit to transform the blank slate qubit to match the state of 
+the data holding qubit.
+$$U|\phi\rangle|0\rangle = |\phi\rangle|\phi\rangle$$
+$$U(a|0\rangle+b|1\rangle)|0\rangle = (a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle)$$
+$$(a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) = a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle$$
+$$U(a|0\rangle+b|1\rangle)|0\rangle = Ua|0\rangle|0\rangle+Ub|1\rangle|0\rangle = a|0\rangle|0\rangle + b|1\rangle|1\rangle$$
+$$a|0\rangle|0\rangle + b|1\rangle|1\rangle \neg a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle$$
+
+As such, no $U$ can exist such that it acts as a perfect quantum state copier.
+
+### Quantum Bit Error Rate (QBER)
+The quantum bit error rate, or QBER, is a means of measuring the error rate of the bits after they have been 
+measured. Specifically, $QBER = (a_key /neg b_key)/total_bits$, where $a_key$ are the bits in Alice's key, 
+$b_key$ are the associated bits in Bob's key, and $total_bits$ is the length of the key. We use Alice's bits 
+as the arbiter of whether a bit is correct or not as the original source.
+
+If Bob's basis matches Alice's basis for a bit, then the chance that their bits match follows Born's rule and the linear algebra laws for 
+orthogonal basis.
+$$P(|0\rangle\:|\:|0\rangle) = |\langle0|0\rangle|^2 = 1; P(|1\rangle\:|\:|0\rangle) = |\langle1|0\rangle|^2 = 0$$
+$$P(|+\rangle\:|\:|+\rangle) = |\langle+|+\rangle|^2 = 1; P(|-\rangle\:|\:|+\rangle) = |\langle-|+\rangle|^2 = 0$$
+
+This however is not the case if the wrong basis is chosen for measurement.
+$$|+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}; |-\rangle = (|0\rangle - |1\rangle)/\sqrt{2}$$
+$$P(|0\rangle\:|\:|+\rangle) = |\langle0|0\rangle|^2 = |(\langle0|0\rangle + \langle0|1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2$$
+
+This same logic applies in all other similar cases. This means that if the bases do not match, there is a 50% chance of error, ie a coin flip.
+
+It is this result that makes Eve discoverable. Each time Eve reads a bit, she has a 50% chance of choosing the wrong base. She then sends that 
+qubit in her chosen base to Bob. For the times that Bob's base matches Alice's and the qubit came from Eve, there is a 50% chance that all 3 
+bases match, in which case the bits will match. However, if Eve's basis does not match, Bob is measuring in the wrong basis and thus will get 
+either a 0 or 1 with 50% probability. This means that for each intercepted bit, there is a $50%*0% + 50%*50% = 25%$ chance of error. 
+As QBER is just average error per bit, if Eve intercepts all qubits, QBER will be approximately 25%.
+
+<p align="center"><img src="images/Eve_QBER.png" alt="Eve's Effect on QBER" width="60%"></p>
+
+This can be seen through the first and second simulations. Simulation 1, located in */sims/01_ideal* shows that with no interceptions from Eve, 
+the QBER is 0 for an ideal system. Simulation 2, in */sims/02_eve* shows that with all qubits intercepted by Eve, the QBER is approximately 
+0.25. 
+
+This means that we can set a QBER threshold, such that if QBER is higher that the threshold, the transmission is terminated and the 
+process starts over. Eve does not need to intercept all of the bits as a partial key could provide enough information to recove the message 
+post decryption, so I have set my threshold to 0.11. 
+
+<p align="center"><img src="results/02_eve/qber_vs_eve.png" alt="Eve Intercepts VS QBER" width="60%"></p>
+
+### One Time Pad (OTP)
+One time pad is a simple encryption/decryption protocol. It uses a key that is as least as long as the message being sent. The message 
+is xored bitwise with the key, creating the cipher. Alice transmits the cipher to Bob. Bob decodes the message by xoring the cipher with 
+the key. Since each bit of the key is independent of all others, the cipher's bits are all independent of one another, making any attempt to 
+decrypt the cipher without the key no better than a coin flip at each bit. The chance of uncovering the message without the key is thus 
+$0.5^n$ with $n$ being the length of the message. This places the primary security risk on the key. As such, we use BB84 for key distribution 
+and OTP for encryption. The process for using BB84 with OTP is simulated in */sims/05_message*.
+
+It is important to note that a key must never be reused. Once the key is used, it is thrown out and a new key is generated. If a message is 
+discovered, the message xored with the known cipher provides the key. If this key is reused, all messages using the key 
+are decipherable. Furthermore, if a partial message is discovered, the corresponding section of the key can be discovered by the same means. 
+As a result, information leakage on any message can be used with leaked information on all other messages to recover significant portions of 
+the key and thus all transmitted messages using the shared key. Key reusage in theory would allow 
+Eve to intecept few enough bits to stay under the QBER detection threshold, and obtain enough information over time to obtain the key.
+
+## Polarization Noise with BB84
 <--Writing this section for the report and will past it here-->
 
 ## Conclusion
