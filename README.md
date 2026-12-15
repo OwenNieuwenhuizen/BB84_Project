@@ -180,6 +180,61 @@ compensation prior to Bob state measurement to drop QBER below threshold as well
 keys are perfectly match.
 
 ## Compensation, Error Correction, and Privacy Amplification
+As discussed in the previous section, compensation and error correction are necessary components for secret message transmission using 
+BB84 and OTP on a real world system. There are two problems we need to solve. The first is reducing the QBER contribution of polarization drift 
+prior to Bob qubit measurement without hiding Eve interception introduced errors. The second is ensuring all bit errors are corrected in the 
+final key prior to message decryption, without giving up information on the final key to Eve. Compensation solves the first problem and 
+error correction paired with privacy amplification solves the second.
+
+### Polarization Drift Compensation
+Alice begins by splitting up the original key bits into blocks. For each block, Alice sends reference photons whose bases are agreed upon by 
+Alice and Bob in advance. They travel along the same fiber as the key bits, so they get the same rotation. Bob keeps estimated correction 
+angles for z and x axis polarizations, initialized to 0. Bob applies his current correction angles to the reference photons as an inverse 
+operation to the polarization drift. For example, if the fiber adds a 8° rotation, compensation aims to add a -8° rotation on the same axis. 
+The reference photons are measured by Bob in the basis 45° offset to its origin. If Alice sent in Z, Bob measures in X and vice versa. The goal 
+is to have the expectation that there is an equal probability of getting a 0 or a 1. The proportion of 0 value bits are measured, split by the 
+originating basis. If 50% of the bits are 0, then this means that the compensation angles properly align the photons. If, for example, there 
+are more 0s than 1s, then this signifies that there is a higher probability of getting a 0, revealing that the polarization is favored more 
+closely towards collapsing into the base state. An update to the compensation angles are made, moving the angles of compensation by 
+$0.5*arcsin(2*p - 1)$, such that p is the proportion of 0s for each originating basis. The compensation angles are finally inversely applied 
+to the key qubits prior to measurement.
+
+Compensation only works for slow or constant drift. As such, it cannot correct jitter, but it is efficient at correcting both offset drift as 
+well as walk drift. As seen in */sims/05_message*, QBER when 50,000 key qubits are sent with compensation is 0.02, which is below the 
+threshold of 0.11. This is compared to a QBER of 0.233 when 50,000 key qubits are sent without compensation, leading to a false Eve detection. 
+In the ideal Eve detection analysis, it was found that Eve is reliably detectable when intercepting 60% of qubits. With polarization drift, 
+compensation, and Eve intercepting 60% of qubits, the QBER is 0.3, meaning Eve is detectable with compensation.
+
+### Error Correction
+While compensation shows to significantly improve QBER, it does not ensure that Bob's key bits perfectly match Alice's. Without a perfect match, 
+the message will not be perfectly decrypted for OTP. Error correction is used to solve this problem. In the cascade version of error 
+correction that I have implemented in */src/bb84/error_correction.py*, the indices of the key's bits are shuffled and split into blocks. 
+Alice sums the bits in each block and sends Bob the mod 2 of the sum. This leaks only the equivalent of a single bit of data, and tells Bob 
+if there should be an even or odd amount of 1s in the block. Bob performs the same procedure for each of his blocks. If the mods match, then 
+no error is detected. If they do not match, an error is detected and the block is searched using binary search to find and flip the bit. Each 
+block resulting from a binary split has the same sum and mod operation performed on it. It is important to note that the sum and mod operation 
+only reveals odd numbers of errors. If an even number of errors are present in a block, no error will be detected. As such, once all detected 
+errors are corrected, the indices get shuffled once again in order to separate the pairs of errors and the procedure repeats.
+
+As seen in */sims/04_correction*, with a non zero QBER of 0.08, error correction is able to completely correct all errors, resulting in 
+matching keys for Alice and Bob.
+
+### Privacy Amplification
+While error correction effectively flips all errors, each sum mod 2 operation leaks the equivalent of a bit of data to Eve. Furthermore, 
+Eve is able to intercept a significant portion of qubits before becoming detectable. Privacy amplification works to shorten and re-randomize 
+Alice and Bob's shared key such that the probability of Eve obtaining any single bit within the final key is 50%, no better than a coin flip.
+
+In the version of privacy amplification I have implemented, we begin with shortening the key based on QBER and error correction leakage. The 
+new length of the key is calculated by subtracting the number of sum mod 2 operations that occured during error correction, $n*1-e$ such 
+n is the current key length, and e is the binary entropy based on QBER, and some margin, from the original key length. If the new length is 
+less than or equal to 0, the key is abandoned. This new length is used to generate a random toeplitz matrix of size mxn, such that m is the 
+new key length and n is the current key length. The toeplitz matrix is multiplied by the current key. The result is modded by 2, providing a 
+new shared key between Alice and Bob of length m. Only the teoplitz matrix is sent between Alice and Bob. As a result, Eve has approximately 
+no information about the key.
+
+This is simulated in */sims/05_message*. With compensation, error correction, and privacy amplification, Bob is able to obtain a matching key 
+with Alice and fully decrypt the message. Eve has a QBER of 0.499 for her key in comparison to Alice's and, as such, gets a random string of 
+characters. This demonstrates a non-ideal version of BB84 with OTP successful, secret message sharing between Alice and Bob.
 
 ## Conclusion
 <--Writing this section for the report and will past it here-->
