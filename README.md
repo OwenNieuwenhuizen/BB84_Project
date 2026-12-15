@@ -67,11 +67,13 @@ on a data holding qubit and a blank slate qubit to transform the blank slate qub
 the data holding qubit.
 
 ```math
+\begin{gathered}
 U|\phi\rangle|0\rangle = |\phi\rangle|\phi\rangle \\
 U(a|0\rangle+b|1\rangle)|0\rangle = (a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) \\
 (a|0\rangle+b|1\rangle)(a|0\rangle+b|1\rangle) = a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle \\
 U(a|0\rangle+b|1\rangle)|0\rangle = Ua|0\rangle|0\rangle+Ub|1\rangle|0\rangle = a|0\rangle|0\rangle + b|1\rangle|1\rangle \\
 a|0\rangle|0\rangle + b|1\rangle|1\rangle \neg a^2|0\rangle|0\rangle + ab|0\rangle|1\rangle + b^2|1\rangle|1\rangle
+\end{gathered}
 ```
 
 As such, no $U$ can exist such that it acts as a perfect quantum state copier.
@@ -86,15 +88,19 @@ If Bob's basis matches Alice's basis for a bit, then the chance that their bits 
 orthogonal basis.
 
 ```math
+\begin{gathered}
 P(|0\rangle\:|\:|0\rangle) = |\langle0|0\rangle|^2 = 1; P(|1\rangle\:|\:|0\rangle) = |\langle1|0\rangle|^2 = 0 \\
 P(|+\rangle\:|\:|+\rangle) = |\langle+|+\rangle|^2 = 1; P(|-\rangle\:|\:|+\rangle) = |\langle-|+\rangle|^2 = 0
+\end{gathered}
 ```
 
 This however is not the case if the wrong basis is chosen for measurement.
 
 ```math
+\begin{gathered}
 |+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}; |-\rangle = (|0\rangle - |1\rangle)/\sqrt{2} \\
 P(|0\rangle\:|\:|+\rangle) = |\langle0|0\rangle|^2 = |(\langle0|0\rangle + \langle0|1\rangle)/\sqrt{2}|^2 = |1/\sqrt{2}|^2 = 1/2
+\end{gathered}
 ```
 
 This same logic applies in all other similar cases. This means that if the bases do not match, there is a 50% chance of error, ie a coin flip.
