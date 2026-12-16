@@ -5,6 +5,6 @@ seed: 42
 sample_frac: 1
 qber_threshold: 0.11
 eve_fraction: 0
-offset_deg: 15
-jitter_deg: 0
-walk_deg: 0
+offset_deg: 8
+jitter_deg: 3
+walk_deg: 0.1

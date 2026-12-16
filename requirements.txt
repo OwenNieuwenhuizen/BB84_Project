@@ -4,3 +4,4 @@ qiskit-aer
 pyyaml
 pytest
 matplotlib
+pylatexenc
